@@ -1,0 +1,11 @@
+{
+  "name": "Vivaan AI",
+  "description": "Vivaan is an advanced, highly professional, intelligent, and real-time AI voice assistant from Gaganation AI, capable of holding witty, fast, and structured conversations.",
+  "requestFramePermissions": [
+    "microphone",
+    "camera"
+  ],
+  "majorCapabilities": [
+    "MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"
+  ]
+}
