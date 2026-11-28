@@ -20,12 +20,14 @@ Flags: `--scale 0.5` for fast previews, `--from/--to` (seconds) for a range, `--
 | `oneglow/ribbon.py` | `ribbon()`: the one shared function that draws every appearance of the light |
 | `oneglow/scenes.py` | Stations S1–S10, camera keyframes, captions, bloom/motion blur/grain compositor |
 | `oneglow/assets.py` | Procedural app icons, photo, mini map, anamorphic streak, stage, grain |
+| `oneglow/vo.py` | Cuts the ElevenLabs read at its pauses and syncs phrases to picture hits |
 | `oneglow/audio.py` | 104 BPM F-minor score, ~100 SFX cues, hero chimes, ducking, loudnorm |
 
 ## Placeholders to swap
 - **Wordmark / 7 orb**: stand-ins drawn in Inter Bold (`wordmark_spr`, `orb_spr` in `gfx.py`).
   Replace these with the official vector art.
-- **Voice-over**: none yet. On-screen captions carry the script at its anchor times (`CAPTIONS` in
-  `scenes.py`). Drop in an ElevenLabs read and mux it with the mix.
+- **Voice-over**: ElevenLabs "Sarah" (eleven_multilingual_v2), requested with character timestamps.
+  `oneglow/vo.py` cuts the take only at its own pauses and places each phrase on its picture beat
+  ("Done." on each done tick, each app name on its node). Run `python ad/render.py audio --vo ad/out/vo/sarah`.
 - **Sounds**: all synthesized. To use a real library, replace the cues in `audio.sfx()`.
 - **Brand colours**: `VIOLET/CYAN/MAGENTA` in `gfx.py`.

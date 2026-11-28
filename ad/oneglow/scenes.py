@@ -686,8 +686,8 @@ def s6_talk(F, t):
 
 
 # ============================================== S7  EVERYWHERE  11.40-14.67 ====
-APPS = [("Messages", "msg", "#00C88C", 11.67), ("Calendar", "cal", "#4285F4", 12.42),
-        ("Photos", "photo", "#FFAA00", 12.98), ("Maps", "pin", "#FF40A0", 13.70)]
+APPS = [("Messages", "msg", "#00C88C", 12.20), ("Calendar", "cal", "#4285F4", 12.80),
+        ("Photos", "photo", "#FFAA00", 13.32), ("Maps", "pin", "#FF40A0", 13.82)]
 
 
 def s7_layout(vertical):
@@ -811,14 +811,14 @@ def s8_type(F, t):
     # baseline: head under "Just ask." then under "It's done."
     if not v:
         xa = lerp(lx0, x1 + w1 + 30, ease_io(prog(t, 14.88, 15.18)))
-        xb = lerp(x1 + w1 + 30, lx1, ease_io(prog(t, 15.45, 15.78)))
-        hxp = xb if t >= 15.45 else xa
+        xb = lerp(x1 + w1 + 30, lx1, ease_io(prog(t, 15.68, 16.0)))
+        hxp = xb if t >= 15.68 else xa
     else:
-        hxp = lerp(lx0, lx1, ease_io(prog(t, 15.40, 15.78)))
+        hxp = lerp(lx0, lx1, ease_io(prog(t, 15.66, 16.0)))
     if t >= 14.88:
         L = lx1 - lx0
         bb = clamp((hxp - lx0) / L)
-        sp = bump(t, 15.85, 16.40)
+        sp = bump(t, 16.02, 16.42)
         if sp > 0.01:
             for k, c in enumerate(cols):
                 off = (k - 1.5) * 9 * sp
@@ -826,12 +826,12 @@ def s8_type(F, t):
                 ribbon(F, base, 0, bb, width=3.5, colors=c, intensity=1.1 * fade, taper=0.02)
         base = with_z(np.array([[ox + lx0, oy + ly], [ox + lx1, oy + ly]]))
         ribbon(F, base, 0, bb, width=6, phase=t * 0.3, intensity=(1.2 - sp) * fade, taper=0.02,
-               head=26 * (1 - prog(t, 15.78, 15.9)) if t < 15.9 else 0)
+               head=26 * (1 - prog(t, 16.0, 16.1)) if t < 16.1 else 0)
     tp = P(ox, oy)
     if not v:
         text(F, tp, s1, x1, y1, size, "Bold", "#FFFFFF", align="l", alpha=fade,
              clip=(x1 - 10, -200, hxp, 100))
-        if t >= 15.45:
+        if t >= 15.68:
             text(F, tp, s2, x2, y2, size, "Bold", "#FFFFFF", align="l", alpha=fade,
                  grad=(0.0, 0.66), clip=(x2 - 10, -200, hxp, 100))
     else:
@@ -918,12 +918,12 @@ def edge_ripple(F, t):
 
 
 # ============================================================== captions ====
-CAPTIONS = [(0.50, 1.55, "Your phone, finally listening."), (2.40, 2.92, "Hey Aura…"),
-            (2.95, 3.95, "…what's this?"), (4.20, 4.72, "Done."),
-            (4.85, 5.90, "Remind me at seven?"), (6.05, 6.75, "Done."),
-            (7.20, 8.22, "Forty-seven notifications…"), (8.25, 9.00, "…just the one that matters."),
-            (9.05, 11.30, "And then, call anyone, in any language."),
-            (11.67, 13.95, "Messages, calendar, photos, maps…"), (13.95, 14.75, "…all of it.")]
+CAPTIONS = [(0.50, 2.25, "Your phone, finally listening."), (2.40, 3.08, "Hey Aura…"),
+            (3.10, 3.95, "…what's this?"), (4.18, 4.72, "Done."),
+            (4.80, 5.95, "Remind me at seven?"), (6.05, 6.75, "Done."),
+            (7.20, 8.82, "Forty-seven notifications…"), (8.84, 9.86, "…just the one that matters."),
+            (9.90, 12.12, "And then, call anyone, in any language."),
+            (12.18, 14.28, "Messages, calendar, photos, maps…"), (14.40, 15.0, "…all of it.")]
 
 
 def captions(F, t):

@@ -40,6 +40,7 @@ def main():
     ap.add_argument("--no-captions", action="store_true")
     ap.add_argument("--jobs", type=int, default=os.cpu_count() or 4)
     ap.add_argument("--outdir", default=OUT)
+    ap.add_argument("--vo", default=None, help="ElevenLabs take basename (mp3 + alignment json)")
     a = ap.parse_args()
     os.makedirs(a.outdir, exist_ok=True)
     W, H, v = FMTS[a.fmt]
@@ -73,7 +74,7 @@ def main():
         print(path, f"{time.time() - st:.0f}s")
     elif a.cmd == "audio":
         from oneglow import audio
-        print(audio.build(a.outdir))
+        print(audio.build(a.outdir, a.vo))
     elif a.cmd == "mux":
         vid = os.path.join(a.outdir, f"oneglow_{a.fmt}_silent.mp4")
         wav = os.path.join(a.outdir, "oneglow_mix.wav")

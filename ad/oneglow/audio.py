@@ -12,7 +12,7 @@ import wave
 import numpy as np
 from scipy.signal import butter, sosfilt
 
-from .scenes import DUR
+from .scenes import DUR, APPS
 
 SR = 48000
 N = int(DUR * SR)
@@ -300,16 +300,16 @@ def sfx():
     place(s, whoosh(0.3, 2000, 9000), 9.80, 0.15)                  # translate shimmer
     place(s, whoosh(0.3, 2000, 9000), 10.75, 0.15)
     place(s, whoosh(0.5, 300, 9000), 11.18, 0.55, pan=0.3)         # pull-back
-    for t0, pn in ((11.67, -0.6), (12.42, -0.2), (12.98, 0.2), (13.70, 0.6)):
+    for t0, pn in zip([a[3] for a in APPS], (-0.6, -0.2, 0.2, 0.6)):
         place(s, pop(800), t0, 0.35, pan=pn)
         place(s, bell(mtof(91), 0.5, 0.4), t0 + 0.01, 0.15, pan=pn)
     for k in range(10):                                            # reply types itself
-        place(s, tick(5000, 0.012), 11.78 + k * 0.055, 0.08, pan=-0.6)
-    place(s, whoosh(0.5, 3000, 12000), 13.06, 0.15, pan=0.2)       # photo clean
-    place(s, pop(400), 13.92, 0.3, pan=0.6)                        # pin lands
+        place(s, tick(5000, 0.012), APPS[0][3] + 0.11 + k * 0.055, 0.08, pan=-0.6)
+    place(s, whoosh(0.5, 3000, 12000), APPS[2][3] + 0.08, 0.15, pan=0.2)       # photo clean
+    place(s, pop(400), APPS[3][3] + 0.22, 0.3, pan=0.6)                        # pin lands
     place(s, whoosh(0.45, 300, 6000), 14.55, 0.4)                  # converge
     place(s, whoosh(0.35, 800, 9000), 14.88, 0.25, pan=-0.3)
-    place(s, whoosh(0.35, 800, 9000), 15.45, 0.25, pan=0.3)
+    place(s, whoosh(0.35, 800, 9000), 15.68, 0.25, pan=0.3)
     place(s, whoosh(0.4, 400, 7000), 16.30, 0.3)                   # to hero
     place(s, whoosh(0.32, 2000, 10000, rev=True), 16.50, 0.3)      # drop
     place(s, whoosh(0.4, 500, 7000), 16.95, 0.2, pan=0.4)
@@ -320,7 +320,7 @@ def sfx():
     return reverb(s, 0.15), reverb(h, 0.3)
 
 
-def build(outdir):
+def build(outdir, vo_take=None):
     m = music()
     s, h = sfx()
     # duck music under hero cues (~ -8 dB)
@@ -329,6 +329,23 @@ def build(outdir):
     env_h = np.convolve(env_h, np.ones(k) / k, mode="same")
     duck = 1 - 0.6 * np.clip(env_h / (env_h.max() + 1e-9) * 3, 0, 1)
     mix = m * duck * 0.55 + s * 0.8 + h
+    if vo_take:
+        from . import vo
+        v, placed = vo.build(vo_take + ".mp3", vo_take + ".json", DUR)
+        v = v[:N] if len(v) >= N else np.pad(v, (0, N - len(v)))
+        # speech envelope -> keep music >= ~12 dB under every word, SFX a little under too
+        k = int(0.15 * SR)
+        ev = np.convolve(np.abs(v), np.ones(k) / k, mode="same")
+        on = np.clip(ev / (np.percentile(ev[ev > 1e-4], 60) + 1e-9), 0, 1)
+        duck_m = 1 - 0.72 * on
+        duck_s = 1 - 0.35 * on
+        rms_v = np.sqrt(np.mean(v[on > 0.5] ** 2) + 1e-12)
+        rms_m = np.sqrt(np.mean((m * duck * 0.55)[:, on > 0.5] ** 2) + 1e-12)
+        vg = (rms_m * 4.0) / rms_v  # voice ~12 dB over the (unducked) bed before ducking
+        mix = m * duck * 0.55 * duck_m + s * 0.8 * duck_s + h + np.stack([v, v]) * vg
+        with open(os.path.join(outdir, "vo_placement.txt"), "w") as fh:
+            for r in placed:
+                fh.write(f"{r}\n")
     # fade tail
     n = int(0.3 * SR)
     mix[:, -n:] *= np.linspace(1, 0, n)
